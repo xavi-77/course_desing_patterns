@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: .
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 35 items
+
+tests/test_api.py::TestAuth::test_login_ok_devuelve_token PASSED         [  2%]
+tests/test_api.py::TestAuth::test_login_credenciales_invalidas PASSED    [  5%]
+tests/test_api.py::TestAuth::test_token_del_login_es_aceptado XFAIL      [  8%]
+tests/test_api.py::TestAuth::test_sin_token_401[/products] PASSED        [ 11%]
+tests/test_api.py::TestAuth::test_sin_token_401[/products/1] PASSED      [ 14%]
+tests/test_api.py::TestAuth::test_sin_token_401[/categories] PASSED      [ 17%]
+tests/test_api.py::TestAuth::test_sin_token_401[/categories/1] PASSED    [ 20%]
+tests/test_api.py::TestAuth::test_sin_token_401[/favorites] PASSED       [ 22%]
+tests/test_api.py::TestAuth::test_token_invalido_401[/products] PASSED   [ 25%]
+tests/test_api.py::TestAuth::test_token_invalido_401[/products/1] PASSED [ 28%]
+tests/test_api.py::TestAuth::test_token_invalido_401[/categories] PASSED [ 31%]
+tests/test_api.py::TestAuth::test_token_invalido_401[/categories/1] PASSED [ 34%]
+tests/test_api.py::TestAuth::test_token_invalido_401[/favorites] PASSED  [ 37%]
+tests/test_api.py::TestAuth::test_crear_producto_exige_token XFAIL (...) [ 40%]
+tests/test_api.py::TestProducts::test_listar PASSED                      [ 42%]
+tests/test_api.py::TestProducts::test_obtener_por_id PASSED              [ 45%]
+tests/test_api.py::TestProducts::test_producto_inexistente_404 PASSED    [ 48%]
+tests/test_api.py::TestProducts::test_filtrar_por_categoria_sin_distinguir_mayusculas PASSED [ 51%]
+tests/test_api.py::TestProducts::test_crear PASSED                       [ 54%]
+tests/test_api.py::TestProducts::test_crear_guarda_una_sola_vez XFAIL    [ 57%]
+tests/test_api.py::TestProducts::test_ids_unicos_tras_huecos XFAIL (...) [ 60%]
+tests/test_api.py::TestProducts::test_respuesta_crear_usa_message XFAIL  [ 62%]
+tests/test_api.py::TestProducts::test_crear_sin_campos_400 PASSED        [ 65%]
+tests/test_api.py::TestCategories::test_listar PASSED                    [ 68%]
+tests/test_api.py::TestCategories::test_obtener_por_id PASSED            [ 71%]
+tests/test_api.py::TestCategories::test_categoria_inexistente_404 PASSED [ 74%]
+tests/test_api.py::TestCategories::test_crear PASSED                     [ 77%]
+tests/test_api.py::TestCategories::test_crear_duplicada_409 XFAIL (D...) [ 80%]
+tests/test_api.py::TestCategories::test_eliminar_por_nombre PASSED       [ 82%]
+tests/test_api.py::TestCategories::test_eliminar_inexistente_404 PASSED  [ 85%]
+tests/test_api.py::TestCategories::test_eliminar_por_id XFAIL (D7: l...) [ 88%]
+tests/test_api.py::TestFavorites::test_listar_vacio PASSED               [ 91%]
+tests/test_api.py::TestFavorites::test_agregar_persiste XFAIL (D8: f...) [ 94%]
+tests/test_api.py::TestFavorites::test_eliminar XFAIL (D9: DELETE ll...) [ 97%]
+tests/test_api.py::TestFavorites::test_favorito_de_producto_inexistente_404 XFAIL [100%]
+
+=========================== short test summary info ============================
+XFAIL tests/test_api.py::TestAuth::test_token_del_login_es_aceptado - D1: /auth entrega un token que los endpoints rechazan
+XFAIL tests/test_api.py::TestAuth::test_crear_producto_exige_token - D2: POST /products no verifica el token
+XFAIL tests/test_api.py::TestProducts::test_crear_guarda_una_sola_vez - D3: el producto se guarda dos veces (lista compartida + append doble)
+XFAIL tests/test_api.py::TestProducts::test_ids_unicos_tras_huecos - D4: id = len()+1 produce ids repetidos
+XFAIL tests/test_api.py::TestProducts::test_respuesta_crear_usa_message - D5: la respuesta usa la clave 'mensaje' en lugar de 'message'
+XFAIL tests/test_api.py::TestCategories::test_crear_duplicada_409 - D6: la verificación de duplicados compara un str contra dicts
+XFAIL tests/test_api.py::TestCategories::test_eliminar_por_id - D7: la ruta /categories/<id> existe pero DELETE lanza TypeError (500)
+XFAIL tests/test_api.py::TestFavorites::test_agregar_persiste - D8: favoritos lee/escribe 'favorites.json', que no existe; nunca se guarda
+XFAIL tests/test_api.py::TestFavorites::test_eliminar - D9: DELETE llama a save_favorites(), que no existe (500)
+XFAIL tests/test_api.py::TestFavorites::test_favorito_de_producto_inexistente_404 - D10: se aceptan favoritos de productos inexistentes
+======================== 25 passed, 10 xfailed in 0.26s ========================

@@ -1,0 +1,67 @@
+classDiagram
+    direction LR
+    class Resource {
+        <<flask_restful>>
+    }
+    class BaseResource {
+        +dispatch_request() «template method»
+        +before_request() «hook»
+        +payload()
+    }
+    class ProtectedResource {
+        -_auth: AuthService
+        +before_request()
+    }
+    Resource <|-- BaseResource
+    BaseResource <|-- ProtectedResource
+    BaseResource <|-- AuthenticationResource
+    ProtectedResource <|-- ProductListResource
+    ProtectedResource <|-- ProductResource
+    ProtectedResource <|-- CategoryListResource
+    ProtectedResource <|-- CategoryResource
+    ProtectedResource <|-- FavoritesResource
+
+    class AuthService {
+        +login(username, password) str
+        +verify(header)
+    }
+    class TokenProvider {
+        <<interface>>
+        +issue(username) str
+        +is_valid(token) bool
+    }
+    class StaticTokenProvider
+    TokenProvider <|.. StaticTokenProvider
+    AuthService o-- TokenProvider : strategy
+    ProtectedResource --> AuthService
+    AuthenticationResource --> AuthService
+
+    class ProductService
+    class CategoryService
+    class FavoriteService
+    ProductListResource --> ProductService
+    ProductResource --> ProductService
+    CategoryListResource --> CategoryService
+    CategoryResource --> CategoryService
+    FavoritesResource --> FavoriteService
+
+    class JsonRepository {
+        +collection: str
+        +list() / get(id) / find(pred)
+        +add(data) «template method»
+        +remove(pred) int
+        #_prepare_new(items, data) «hook»
+    }
+    JsonRepository <|-- ProductRepository
+    JsonRepository <|-- CategoryRepository
+    JsonRepository <|-- FavoriteRepository
+    ProductService --> ProductRepository
+    CategoryService --> CategoryRepository
+    FavoriteService --> FavoriteRepository
+    FavoriteService --> ProductRepository
+
+    class JsonStorage {
+        +read(collection) list
+        +update(collection, mutator)
+    }
+    JsonRepository --> JsonStorage

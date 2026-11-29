@@ -1,0 +1,37 @@
+$ curl -X POST /auth  {"username":"student","password":"desingp"}
+  -> HTTP 200  {"token":"abcd12345"}
+
+# 1. ¿Sirve el token que entrega el login?
+$ curl -X GET /products/1  (Authorization: abcd12345)
+  -> HTTP 200  {"category":"men","id":1,"name":"T-Shirt","price":20.99}
+
+# 2. ¿Crear producto exige token?
+$ curl -X POST /products  {"name":"Cap","category":"men","price":9}
+  -> HTTP 401  {"message":"Unauthorized access token not found"}
+
+# 3. Crear producto (con el token que acepta cada versión)
+$ curl -X POST /products  (Authorization: abcd12345)  {"name":"Cap","category":"men","price":9}
+  -> HTTP 201  {"message":"Product added","product":{"category":"men","id":24,"name":"Cap","price":9.0}}
+
+# 4. Categoría duplicada
+$ curl -X POST /categories  (Authorization: abcd12345)  {"name":"men"}
+  -> HTTP 409  {"message":"Category already exists"}
+
+# 5. Borrar categoría por id
+$ curl -X DELETE /categories/4  (Authorization: abcd12345)
+  -> HTTP 200  {"message":"Category removed successfully"}
+
+# 6. Favoritos: agregar, listar, borrar
+$ curl -X POST /favorites  (Authorization: abcd12345)  {"user_id":1,"product_id":2}
+  -> HTTP 201  {"favorite":{"product_id":2,"user_id":1},"message":"Product added to favorites"}
+
+$ curl -X GET /favorites  (Authorization: abcd12345)
+  -> HTTP 200  [{"product_id":2,"user_id":1}]
+
+$ curl -X DELETE /favorites  (Authorization: abcd12345)  {"user_id":1,"product_id":2}
+  -> HTTP 200  {"message":"Product removed from favorites"}
+
+# 7. Validación de datos
+$ curl -X POST /products  (Authorization: abcd12345)  {"name":"","price":"abc"}
+  -> HTTP 400  {"errors":{"category":"is required","name":"is required","price":"must be a number"},"message":"Invalid request data"}
+

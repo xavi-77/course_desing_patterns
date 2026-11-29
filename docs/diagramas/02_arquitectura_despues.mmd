@@ -1,0 +1,37 @@
+flowchart TB
+    client([Cliente: Insomnia / Postman])
+    subgraph boot["Arranque"]
+        cfg["config.py · Config<br/>(variables de entorno)"] --> root["app.py · create_app()<br/>Application Factory + DI:<br/>arma storage → repos → servicios → recursos"]
+    end
+
+    subgraph http["1 · Capa HTTP · endpoints/"]
+        res["Auth · ProductList · Product · CategoryList · Category · Favorites"]
+        base["BaseResource / ProtectedResource · <i>Template Method</i><br/>verifica token · traduce AppError → JSON"]
+        res -- hereda --> base
+    end
+    subgraph services["2 · Capa de negocio · services/"]
+        svc["ProductService · CategoryService · FavoriteService"]
+    end
+    subgraph core["core/ (transversal)"]
+        sec["AuthService + TokenProvider · <i>Strategy</i>"]
+        val["validation · Field / validate()"]
+        err["errors · 400 / 401 / 404 / 409"]
+    end
+    subgraph storage["3 · Capa de datos · storage/"]
+        repo["JsonRepository → Product / Category / FavoriteRepository · <i>Repository</i>"]
+        st["JsonStorage · 1 instancia · copias · escritura atómica"]
+        repo --> st
+    end
+    json1[("db.json")]
+
+    client --> res
+    root -. inyecta .-> res
+    base --> sec
+    res --> svc
+    svc --> val
+    svc -. lanza .-> err
+    svc --> repo
+    st --> json1
+
+    classDef good fill:#e3f4e8,stroke:#1e8449,color:#000;
+    class base,res,sec,val,err,svc,repo,st good

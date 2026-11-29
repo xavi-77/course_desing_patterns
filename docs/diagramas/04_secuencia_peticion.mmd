@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente
+    participant R as ProductListResource
+    participant A as AuthService
+    participant S as ProductService
+    participant P as ProductRepository
+    participant J as JsonStorage
+
+    C->>R: POST /products {name, category, price}<br/>Authorization: abcd12345
+    Note over R: BaseResource.dispatch_request()<br/>(método plantilla)
+    R->>A: before_request() → verify(header)
+    alt token ausente o inválido
+        A-->>R: UnauthorizedError
+        R-->>C: 401 {"message": ...}
+    else token válido
+        R->>S: create(payload)
+        S->>S: validate(payload, PRODUCT_SCHEMA)
+        alt datos inválidos
+            S-->>R: ValidationError(details)
+            R-->>C: 400 {"message", "errors"}
+        else datos válidos
+            S->>P: add({name, price, category})
+            P->>J: update("products", _add)
+            Note over J: candado · id = max+1 ·<br/>escritura atómica
+            J-->>P: copia del producto
+            P-->>S: producto
+            S-->>R: producto
+            R-->>C: 201 {"message": "Product added", "product"}
+        end
+    end

@@ -1,0 +1,25 @@
+flowchart TB
+    client([Cliente: Insomnia / Postman])
+    subgraph app["app.py (variables globales)"]
+        load["json.load('db.json')<br/>(cargado y nunca usado)"]
+    end
+    subgraph endpoints["endpoints/"]
+        auth["AuthenticationResource<br/>credenciales y token <b>'abcd12345'</b> en el código"]
+        prod["ProductsResource<br/>is_valid_token() copia 1 → 'abcd1234'<br/>POST sin verificar token"]
+        cat["CategoriesResource<br/>is_valid_token() copia 2 → 'abcd1234'"]
+        fav["FavoritesResource<br/>is_valid_token() copia 3 → 'abcd1234'"]
+    end
+    db["DatabaseConnection (God class)<br/>get_/add_ repetido por colección<br/>sin save_favorites()"]
+    json1[("db.json")]
+    json2[("favorites.json<br/>NO EXISTE")]
+
+    client --> auth & prod & cat & fav
+    prod -- "new DatabaseConnection('db.json')<br/>en CADA petición" --> db
+    cat -- "new DatabaseConnection('db.json')" --> db
+    fav -- "new DatabaseConnection('favorites.json')" --> db
+    db --> json1
+    db -.-> json2
+    load --> json1
+
+    classDef bad fill:#fde2e1,stroke:#c0392b,color:#000;
+    class auth,prod,cat,fav,db,json2 bad

@@ -1,0 +1,37 @@
+$ curl -X POST /auth  {"username":"student","password":"desingp"}
+  -> HTTP 200  { "token": "abcd12345"}
+
+# 1. ¿Sirve el token que entrega el login?
+$ curl -X GET /products/1  (Authorization: abcd12345)
+  -> HTTP 401  { "message": "Unauthorized invalid token"}
+
+# 2. ¿Crear producto exige token?
+$ curl -X POST /products  {"name":"Cap","category":"men","price":9}
+  -> HTTP 201  { "mensaje": "Product added", "product": { "category": "men", "id": 25, "name": "Cap", "price": 9.0 }}
+
+# 3. Crear producto (con el token que acepta cada versión)
+$ curl -X POST /products  (Authorization: abcd1234)  {"name":"Cap","category":"men","price":9}
+  -> HTTP 201  { "mensaje": "Product added", "product": { "category": "men", "id": 27, "name": "Cap", "price": 9.0 }}
+
+# 4. Categoría duplicada
+$ curl -X POST /categories  (Authorization: abcd1234)  {"name":"men"}
+  -> HTTP 201  { "message": "Category added successfully"}
+
+# 5. Borrar categoría por id
+$ curl -X DELETE /categories/4  (Authorization: abcd1234)
+  -> HTTP 500  <!doctype html><html lang=en> <head> <title>TypeError: CategoriesResource.delete() got an unexpected keyword argument &#39;category_id&#39; // Werkzeug 
+
+# 6. Favoritos: agregar, listar, borrar
+$ curl -X POST /favorites  (Authorization: abcd1234)  {"user_id":1,"product_id":2}
+  -> HTTP 201  { "favorite": { "product_id": 2, "user_id": 1 }, "message": "Product added to favorites"}
+
+$ curl -X GET /favorites  (Authorization: abcd1234)
+  -> HTTP 200  []
+
+$ curl -X DELETE /favorites  (Authorization: abcd1234)  {"user_id":1,"product_id":2}
+  -> HTTP 500  <!doctype html><html lang=en> <head> <title>AttributeError: &#39;DatabaseConnection&#39; object has no attribute &#39;save_favorites&#39;. Did you mean: 
+
+# 7. Validación de datos
+$ curl -X POST /products  (Authorization: abcd1234)  {"name":"","price":"abc"}
+  -> HTTP 400  { "message": { "category": "Category of the product" }}
+

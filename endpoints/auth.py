@@ -1,16 +1,13 @@
-from flask import Blueprint, request
-from flask_restful import Resource, Api
+from endpoints.base import BaseResource
 
-class AuthenticationResource(Resource):
+
+class AuthenticationResource(BaseResource):
+    def __init__(self, auth):
+        self._auth = auth
+
     def post(self):
-        username = request.json.get('username')
-        password = request.json.get('password')
-
-        if username == 'student' and password == 'desingp':
-            token = 'abcd12345'
-            return {'token': token}, 200
-        else:
-            return {'message': 'unauthorized'}, 401
-
-
-
+        payload = self.payload()
+        if not isinstance(payload, dict):
+            payload = {}
+        token = self._auth.login(payload.get("username"), payload.get("password"))
+        return {"token": token}, 200
